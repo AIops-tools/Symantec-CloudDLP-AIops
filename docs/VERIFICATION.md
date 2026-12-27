@@ -27,3 +27,33 @@ Cloud DLP incident responses include a `searchAfterValue`, but the official exam
 The [operations catalog](OPERATIONS.md) lists every implemented tool, source API topic and excluded operation. New read paths have contract-shaped HTTP tests. Public API examples may differ from a real tenant; all added paths remain live-unverified.
 
 Successful login and resource responses are read as a stream with a 16 MiB decoded-body limit. The client closes the stream and raises an explicit error as soon as the limit is exceeded, before JSON parsing. Local mock-stream regression tests verify that unread chunks are not consumed, including during login. This does not replace server-side pagination; unpaged endpoints report measured output truncation.
+
+
+## MCP execution outcome consistency — 2026-12-27
+
+The shared adapter now executes the SDK tool callable once without result
+conversion, waits for the original governed value to complete audit/undo,
+then uses SDK metadata conversion and projects explicit execution errors or
+outcomeUnknown into isError=true. Ordinary business lists or strings are not
+classified by searching their content. Legacy list/text failures have internal
+carriers; JSON shapes are retained. Unknown list failures add outcomeUnknown
+and the existing verify-before-retry note to their error item. Audit keeps
+summary-only error/unknown metadata and does not record false failure undo.
+This corrects implementation of the existing outcome contract; no authorization
+switch, approval gate, audit bypass or automatic retry was introduced.
+
+The new test_mcp_execution_outcomes.py regressions fail against this repository's
+pre-fix HEAD. They cover explicit unknown without an error field, null and
+nested item-error successes, raw value compatibility and real stdio sessions.
+A synthetic mutation checks durable pending intent before its one execution,
+final audit status and no undo on failure. Synthetic failures use this tool's
+own existing exception classification; no production requests or faults are
+involved. Read-only previews have no uncertain-exception handler and skip that
+specific case while still testing explicit unknown result projection. These
+are local protocol tests, not newly claimed live platform acceptance.
+
+Release validation for 0.1.2: 50 passed, 2 skipped in 17.94s. Ruff, Bandit (zero Medium+)
+and all five root gates passed. Fresh outside-checkout wheel installation with
+site-packages imports and the resolved MCP SDK passed the outcome suite;
+additional declared-return-schema regressions passed in source and installed
+environments. This is local protocol evidence, not new live platform testing.

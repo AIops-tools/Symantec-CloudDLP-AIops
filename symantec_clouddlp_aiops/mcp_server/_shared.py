@@ -7,11 +7,10 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from mcp.server import MCPServer
-
 from symantec_clouddlp_aiops import __version__
 from symantec_clouddlp_aiops.connection import ClouddlpError
 from symantec_clouddlp_aiops.governance import sanitize
+from symantec_clouddlp_aiops.mcp_server._protocol import OutcomeMCPServer
 
 logger = logging.getLogger(__name__)
 _ERROR_MAX = 800
@@ -35,7 +34,7 @@ def tool_errors() -> Callable:
     return decorator
 
 
-mcp = MCPServer(
+mcp = OutcomeMCPServer(
     "symantec-clouddlp-aiops",
     version=__version__,
     instructions=(
